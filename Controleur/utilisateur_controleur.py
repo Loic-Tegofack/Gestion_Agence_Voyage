@@ -1,0 +1,104 @@
+from modele import utilisateur_model
+import hashlib
+
+def ajout_client(nom,prenom,mail,tel,mdp):
+
+    if not all([nom ,prenom,mail,mdp,tel]):
+        raise ValueError("Champs vide , veuillez remplir tous les  champs !")
+    
+    exite = utilisateur_model.utilisateur_deja_enregistrer(mail)
+
+    if exite == 1 :
+        raise ValueError("Utilisateur deja enregistre")
+
+    mdp_hache = hashlib.sha256(mdp.encode()).hexdigest()
+
+    if nom.lower() == prenom.lower() :
+        raise ValueError("Le nom doit etre different du Prenom")
+    
+    if not tel.isdigit():
+        raise ValueError("Le numéro de contact ne doit contenir que des chiffres.")
+
+    utilisateur_model.ajout_utilisateur(nom,prenom,mail,tel,mdp_hache,role='client')
+
+def supprimer_client(role_utilisateur,mail):
+    if not role_utilisateur:
+          raise ValueError("Veuillez indiquez votre status !")
+
+    if role_utilisateur == 'client' or role_utilisateur is None:
+         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
+     
+
+    if not mail :
+        raise ValueError("Champs vide , veuillez renseigner le mail du client !")
+
+    exite = utilisateur_model.utilisateur_deja_enregistrer(mail)
+
+    if exite is None :
+        raise ValueError(" Action impossible : Utilisateur Non enregistre")
+    
+    utilisateur_model.supprimer_utilisateur(mail)
+
+
+def listes_client(role_utilisateur):
+    if not role_utilisateur:
+          raise ValueError("Veuillez indiquez votre status !")
+
+    if role_utilisateur == 'client' or role_utilisateur is None:
+         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
+     
+    listes = utilisateur_model.liste_clients()
+
+    return listes
+
+def rechercher_un_client(role_utilisateur,mail):
+    if not role_utilisateur:
+          raise ValueError("Veuillez indiquez votre status !")
+
+    if role_utilisateur == 'client' or role_utilisateur is None:
+         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
+     
+    if not mail :
+        raise ValueError("Champs vide , veuillez renseigner le mail du client !")
+
+    exite = utilisateur_model.utilisateur_deja_enregistrer(mail)
+
+    if exite is None :
+        raise ValueError(" ce Client n'est pas enregistrer")
+    
+    affiche = utilisateur_model.rechercher_client(mail)
+    return affiche
+
+def modifier_client(role_utilisateur,nom,prenom,mail_actuelle,nouveau_mail,tel):
+    if not role_utilisateur:
+          raise ValueError("Veuillez indiquez votre status !")
+
+    if role_utilisateur == 'client' or role_utilisateur is None:
+         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
+     
+    disco = {}
+    if not mail_actuelle :
+        raise ValueError("Champs vide , veuillez renseigner le mail du client !")
+
+    exite = utilisateur_model.utilisateur_deja_enregistrer(mail_actuelle)
+
+    if exite is None :
+        raise ValueError(" ce Client n'est pas enregistrer")
+    
+    if nom :
+        disco["nom"] = nom
+    if prenom :
+        disco["prenom"] = prenom
+    if nouveau_mail and mail_actuelle != nouveau_mail :
+        disco["mail"] = nouveau_mail
+    if tel :
+        disco["tel"] = tel
+    
+    if not disco:
+        print("aucune modif apporte")
+        return
+
+    utilisateur_model.modifier_client(disco,mail_actuelle)
+
+
+     

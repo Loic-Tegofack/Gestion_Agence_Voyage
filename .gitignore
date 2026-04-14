@@ -1,0 +1,23 @@
+# On ignore la base de données
+*.sqlite3
+*.db
+
+# Tes deux fichiers spécifiques (écris leurs noms exacts)
+hotel_bookings.csv
+analyse_reservation.py
+
+# 1. Ignorer tout le contenu du dossier Databases
+Databases/*
+
+# 2. Mais ne pas ignorer les fichiers .py à l'intérieur
+!Databases/*.py
+
+# Les dossiers inutiles de Python
+__pycache__/
+.venv/
+
+# On ignore les dossiers de configuration locale
+.vscode/
+.ipynb_checkpoints/
+# On ignore les fichiers de sauvegarde Jupyter
+*.ipynb
