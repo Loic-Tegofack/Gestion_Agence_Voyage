@@ -1,7 +1,7 @@
 from Databases import shema_sql
 import datetime
 
-con = shema_sql.connexion("agence")
+con = shema_sql.connexion("test")
 curseur = con.cursor()
 
 def ajouter_resevation(nom_offre,mail_client):

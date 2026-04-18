@@ -1,6 +1,6 @@
 from Databases import shema_sql
 
-con = shema_sql.connexion("agence")
+con = shema_sql.connexion("test")
 curseur = con.cursor()
 
 def ajouter_offre(nom,prix,depart,retour,ville,matricule):
@@ -47,7 +47,7 @@ def id_offre(nom) :
 def afficher_offre():
     curseur.execute(
         """
-        SELECT o.id, o.nom , o.prix , o.date_depart , o.date_retour , d.ville ,d.pays ,t.type , t.prix 
+        SELECT o.id, o.nom , o.prix , o.date_depart , o.date_retour , d.ville ,d.pays ,t.type , t.prix ,t.matricule
         FROM Offre as o 
         INNER JOIN Destination as d ON d.id = o.id_destination
         INNER JOIN Transport as t ON t.id = o.id_transport

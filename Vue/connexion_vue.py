@@ -24,12 +24,20 @@ def connexion():
         if event == 'connect':
             try:
                 user = con.connexion(values['mail'],values['mdp'])
+
                 if not user :
                     sg.popup("Vous n'avez pas de compte , veuillez en creer un  merci ! ")
                 else :
+                    window.hide()
+                    role = user["role"]
                     sg.popup("Bienvenue|Welcome !!")
                     window['mail'].update('')
                     window['mdp'].update('')
+            
+                    window.close()
+                    import offre_vue
+                    offre_vue.offres("personnel")
+
             except Exception as e :
                     sg.popup_error(str(e))
             
@@ -38,6 +46,7 @@ def connexion():
             creer_un_compte()
 
     window.close()
+
 
 def creer_un_compte(): 
     
@@ -85,6 +94,12 @@ def creer_un_compte():
                     window['mail'].update('')
                     window['tel'].update('')
                     window['mdp'].update('')
+
+                    window.close()
+                    import offre_vue
+                    offre_vue.offres("client")
+
+                    
 
                 except Exception as e :
                     sg.popup_error(str(e))

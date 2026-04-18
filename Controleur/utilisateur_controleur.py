@@ -8,7 +8,7 @@ def ajout_client(nom,prenom,mail,tel,mdp):
     
     exite = utilisateur_model.utilisateur_deja_enregistrer(mail)
 
-    if exite == 1 :
+    if exite is not None :
         raise ValueError("Utilisateur deja enregistre")
 
     mdp_hache = hashlib.sha256(mdp.encode()).hexdigest()
@@ -20,6 +20,29 @@ def ajout_client(nom,prenom,mail,tel,mdp):
         raise ValueError("Le numéro de contact ne doit contenir que des chiffres.")
 
     utilisateur_model.ajout_utilisateur(nom,prenom,mail,tel,mdp_hache,role='client')
+
+def ajouter_personnel(nom,prenom,mail,tel,mdp,role_utilisateur):
+    if not all([nom ,prenom,mail,mdp,tel,role_utilisateur]):
+        raise ValueError("Champs vide , veuillez remplir tous les  champs !")
+    
+    if role_utilisateur == 'client' or role_utilisateur is None:
+        raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
+    
+    exite = utilisateur_model.utilisateur_deja_enregistrer(mail)
+
+    if exite is not None :
+        raise ValueError("Utilisateur deja enregistre")
+
+    mdp_hache = hashlib.sha256(mdp.encode()).hexdigest()
+
+    if nom.lower() == prenom.lower() :
+        raise ValueError("Le nom doit etre different du Prenom")
+    
+    if not tel.isdigit():
+        raise ValueError("Le numéro de contact ne doit contenir que des chiffres.")
+
+    utilisateur_model.ajout_utilisateur(nom,prenom,mail,tel,mdp_hache,role='personnel')
+
 
 def supprimer_client(role_utilisateur,mail):
     if not role_utilisateur:
@@ -51,7 +74,7 @@ def listes_client(role_utilisateur):
 
     return listes
 
-def rechercher_un_client(role_utilisateur,mail):
+def rechercher_un_client(mail,role_utilisateur):
     if not role_utilisateur:
           raise ValueError("Veuillez indiquez votre status !")
 

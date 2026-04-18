@@ -22,7 +22,7 @@ class Connection:
             raise ValueError("Cette utilisateur n'es pas enregister , Veuillez Creer un compte")
         
         mdp_hache = hashlib.sha256(mdp.encode()).hexdigest()
-        utilisateur = utilisateur_controleur.rechercher_un_client(mail)
+        utilisateur = utilisateur_controleur.rechercher_un_client(mail,"personnel")
 
         if mdp_hache != utilisateur[5] :
             raise ValueError("Mot de passe Incorrect !")

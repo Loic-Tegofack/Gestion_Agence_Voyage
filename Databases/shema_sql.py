@@ -45,7 +45,7 @@ def connexion(bd):
     cursor.execute(
         """CREATE TABLE IF NOT EXISTS Offre(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nom TEXT NOT NULL,
+            nom TEXT NOT NULL UNIQUE,
             prix REAL NOT NULL ,
             date_depart TEXT NOT NULL,
             date_retour TEXT NOT NULL,
@@ -75,3 +75,4 @@ def connexion(bd):
     con.commit()
     
     return con
+connexion("test")

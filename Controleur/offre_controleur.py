@@ -45,7 +45,7 @@ def supprimer_offre(nom,role_utilisateur):
      
      champ_vide(nom,"champs obligatoire ,Veuillez renseigner le nom de l'offre")
      existe = offre_model.offre_existe_deja(nom)
-     verifier_existance(existe,"Offre non enregistrer ,operation impossible !")
+     verifier_non_existance(existe,"Offre non enregistrer ,operation impossible !")
 
      offre_model.supprimer_offre(nom)
 
@@ -59,7 +59,7 @@ def mettre_offre_a_jour(nom_actuelle,nouveau_nom,prix,depart,retour,ville,matric
      
      champ_vide(nom_actuelle,"champs obligatoire ,Veuillez renseigner la nom actuelle de l'offre a modifier")
      existe = offre_model.offre_existe_deja(nom_actuelle)
-     verifier_existance(existe,"Offre non enregistrer ,operation impossible !")
+     verifier_non_existance(existe,"Offre non enregistrer ,operation impossible !")
 
      Maj = {}
 
@@ -91,9 +91,23 @@ def mettre_offre_a_jour(nom_actuelle,nouveau_nom,prix,depart,retour,ville,matric
      offre_model.modifier_offre(Maj,nom_actuelle)
     
 def afficher_offre():
+     offres = []
      affiche = offre_model.afficher_offre()
+     for offre in affiche :
+          offres.append( {
+               "id":offre[0],
+               "nom":offre[1],
+               "prix_offre":offre[2],
+               "depart":offre[3],
+               "retour":offre[4],
+               "ville":offre[5],
+               "pays":offre[6],
+               "type_transport":offre[7],
+               "prix_transport" :offre[8],
+               "matricule":offre[9]
+          } )
 
-     return affiche
+     return offres
 
 def rechercher_offre(nom):
      champ_vide(nom,"champs obligatoire ,Veuillez renseigner le nom de l'offre")

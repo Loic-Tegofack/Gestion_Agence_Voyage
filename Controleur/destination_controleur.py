@@ -69,8 +69,17 @@ def modifier_dest(role_utilisateur,ville_actuelle,nouvelle_ville,pays_actuelle,n
 
 def afficher_dest():
     dest = destination_model.afficher_destination()
+    disc = []
+    for destination in dest:
+        disc.append(
+            {
+                "ville":destination[1],
+                "pays":destination[2],
+                "description":destination[3]
+            }
+        )
 
-    return dest
+    return disc
 
 def chercher_dest(ville):
     champ_vide(ville,"champs obligatoire ,Veuillez renseigner la ville de destination")
