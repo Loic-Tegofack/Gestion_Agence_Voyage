@@ -56,7 +56,7 @@ def id_reservation(mail_client,nom_offre) :
 def afficher_reservation():
     curseur.execute(
         """
-        SELECT r.id, o.nom , o.prix , o.date_depart , o.date_retour , r.date_resevation ,r.status ,u.nom , u.prenom , u.mail
+        SELECT r.id, o.nom , o.prix , o.date_depart , o.date_retour , r.date_resevation ,r.status ,u.nom , u.prenom , u.tel,u.mail
         FROM  Reservation as r
         INNER JOIN Offre as o ON r.id_offre = o.id
         INNER JOIN Utilisateur as u ON u.id = r.id_client
@@ -108,6 +108,22 @@ def modifier_reservation(disco,mail_client,nom_offre):
 
     )
     con.commit()
+
+def reservation_client(mail_client):
+    curseur.execute(
+        """
+        SELECT r.id, o.nom , o.prix , o.date_depart , o.date_retour , r.date_resevation ,r.status ,u.nom , u.prenom , u.tel,u.mail
+        FROM  Reservation as r
+        INNER JOIN Offre as o ON r.id_offre = o.id
+        INNER JOIN Utilisateur as u ON u.id = r.id_client
+        WHERE u.role = 'client'  AND  u.mail= ?
+
+        """,(mail_client,)
+    )
+    result = curseur.fetchall()
+    return result
+
+
 
     
 

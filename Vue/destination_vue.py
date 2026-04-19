@@ -4,7 +4,7 @@ import sys,os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),'..')))
 from Controleur import destination_controleur
 
-def dest_vue():
+def dest_vue(role):
 
     dest = destination_controleur.afficher_dest()
     lieu = []
@@ -15,9 +15,9 @@ def dest_vue():
          lieu.append([destinations['ville'],destinations['pays'],destinations['description']])
                 
     layout = [
-         [sg.Table(values=lieu,headings=("Ville","Pays"),justification='center'
+         [sg.Table(values=lieu,headings=("Ville","Pays","Description"),justification='center'
                 ,enable_events=True,vertical_scroll_only=True,key='tableau',
-                auto_size_columns=False,col_widths=[25, 25],
+                auto_size_columns=False,col_widths=[25, 25 , 25],
                 num_rows=10, expand_x=True,alternating_row_color='lightblue') ]  
         ]
 
@@ -33,7 +33,7 @@ def dest_vue():
                 index = ligne_selectionnee[0]
                 destination = lieu[index]
                 window.hide()
-                detail = detail_dest("personnel",destination)
+                detail = detail_dest(role,destination)
                 if detail:
                     dest = destination_controleur.afficher_dest()
                     lieu = []
@@ -47,9 +47,6 @@ def dest_vue():
 
 
 def detail_dest(role,dest):
-    if role == 'client' or role is None :
-        sg.popup_error("Vous n'avez pas le niveau requis pour executer cette action")
-        return
     layout = [
         [sg.Text("Destination")],
         [sg.HorizontalSeparator(pad=(0,15))],
@@ -76,19 +73,19 @@ def detail_dest(role,dest):
             break
         if event == 'update':
             window.hide()
-            modifier = modifier_dest("personnel",dest)
+            modifier = modifier_dest(role,dest)
             if modifier:
                 window.close()
                 return True
             window.un_hide()
         if event =='del':
             window.hide()
-            supprimer = supprimer_dest("personnel",dest)
+            supprimer = supprimer_dest(role,dest)
             if  supprimer:
                 window.close()
                 return True
-            window.close()
-            break
+            window.un_hide()
+            
 
 
 def modifier_dest(role,dest):
@@ -119,15 +116,16 @@ def modifier_dest(role,dest):
         if event == 'update':
             ville_actuelle = dest[0]
             pays_actuelle = dest[1]
+            ancien_desc = dest[2]
+
             ville = values['ville']
             pays = values['pays']
             description = values['desc']
-
+           
             try:
-                destination_controleur.modifier_dest(role,ville_actuelle,ville,pays_actuelle,pays,description)
-                if ville_actuelle != ville or pays_actuelle != pays :
-                     sg.popup_ok(f"La destination: Ville : {ville_actuelle} | Pays: {pays_actuelle} a bien ete modifier\n"
-                           f"par: Nouvelle_ville : {ville} | Nouveau_pays: {pays}")
+                if ville_actuelle != ville or pays_actuelle != pays or description != ancien_desc :
+                     destination_controleur.modifier_dest(role,ville_actuelle,ville,pays_actuelle,pays,description)
+                     sg.popup_ok("Modification(s) enregistree(s)")
                      window['ville'].update(ville)
                      window['pays'].update(pays)
                      window['desc'].update(description)
@@ -135,7 +133,6 @@ def modifier_dest(role,dest):
                      return True
                 else :
                     sg.popup("Aucune modification apporter")
-                    window.close()
             except Exception as e :
                 sg.popup_error(str(e))
 
@@ -150,7 +147,7 @@ def supprimer_dest(role,dest):
              sg.popup("Destination supprimer avec succes !")
              return True
         else:
-            sg.popup("Action annulee !")
+            return
     
     except Exception as e :
         sg.popup_error(str(e))
@@ -198,4 +195,3 @@ def ajouter_dest(role_utilisateur):
     window.close()
 
 
-dest_vue()

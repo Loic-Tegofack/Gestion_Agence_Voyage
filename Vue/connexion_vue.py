@@ -36,7 +36,7 @@ def connexion():
             
                     window.close()
                     import offre_vue
-                    offre_vue.offres("personnel")
+                    offre_vue.offres(role)
 
             except Exception as e :
                     sg.popup_error(str(e))
@@ -106,7 +106,7 @@ def creer_un_compte():
 
     window.close()
 
-connexion()
+
 
 
 

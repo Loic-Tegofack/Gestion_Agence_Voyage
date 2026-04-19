@@ -17,11 +17,8 @@ def champs_vide(param1,param2):
 
 def nouvelle_reserv(role_utilisateur,nom_offre,mail_client):
     if not role_utilisateur:
-          raise ValueError("Veuillez indiquez votre status !")
-
-    if role_utilisateur == 'client' or role_utilisateur is None:
-         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
-     
+          raise ValueError("Vous ne pouvez pas faire de reservation")
+         
     champs_vide(nom_offre,mail_client)
 
     client = utilisateur_model.utilisateur_deja_enregistrer(mail_client)
@@ -46,7 +43,7 @@ def supprimer_reserv(role_utilisateur,mail_client,nom_offre):
 
     reservation_model.supprimer_reservation(mail_client,nom_offre)
 
-def modifier_reserv(role_utilisateur,mail_client_actuelle,nom_offre_actuelle,status,nouveau_mail,nom_nouvelle_offre):
+def modifier_reserv(role_utilisateur,mail_client_actuelle,nom_offre_actuelle,status_atuel,nouveau_status,nouveau_mail,nom_nouvelle_offre):
     if not role_utilisateur:
           raise ValueError("Veuillez indiquez votre status !")
 
@@ -57,10 +54,10 @@ def modifier_reserv(role_utilisateur,mail_client_actuelle,nom_offre_actuelle,sta
 
     dico = {}
 
-    if status :
-        if status not in ('en attente','confirme','annuler'):
-            raise ValueError("Veuillez un status valide : soit, en attente ou confirme ou annuler")
-        dico["status"] = status
+    if status_atuel != nouveau_status :
+        if nouveau_status not in ('en attente','confirme','annuler') :
+            raise ValueError("Veuillez entrez un status valide : soit, en attente ou confirme ou annuler")
+        dico["status"] = nouveau_status
     if nom_nouvelle_offre and nom_nouvelle_offre != nom_offre_actuelle :
         id_offre = offre_model.id_offre(nom_nouvelle_offre)
         if id_offre is None :
@@ -77,12 +74,45 @@ def modifier_reserv(role_utilisateur,mail_client_actuelle,nom_offre_actuelle,sta
         return
     
     reservation_model.modifier_reservation(dico,mail_client_actuelle,nom_offre_actuelle)
+
+def annuler_reservation(role,mail_client,nom_offre):
+
+    if not role:
+         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
+    
+    champs_vide(mail_client,nom_offre)
+    resev = reservation_model.reservation_existe(mail_client,nom_offre)
+    verifier_non_existance(resev,"Reservation Non enregistrer !")
+    
+    reserv = reservation_model.rechercher_reservation(mail_client,nom_offre)
+    if reserv[6] == 'annuler':
+        raise ValueError("Cette reservation a deja ete annuler !")
+
+    disco = {
+        "status":'annuler'
+    }
+    
+    reservation_model.modifier_reservation(disco,mail_client,nom_offre)   
          
 
 def afficher_reserv():
-
     reserv = reservation_model.afficher_reservation()
-
+    reserv_confirm = []
+    for booking in reserv :
+        reserv_confirm.append(
+            {
+                "offre":booking[1],
+                "prix":booking[2],
+                "depart":booking[3],
+                "retour":booking[4],
+                "date_reservation":booking[5],
+                "status":booking[6],
+                "nom_client":booking[7],
+                "prenom":booking[8],
+                "tel":booking[9],
+                "mail":booking[10]
+            }
+        )
     return reserv
 
 def chercher_reserv(mail_client,nom_offre):
@@ -97,6 +127,35 @@ def chercher_reserv(mail_client,nom_offre):
 
     reservation = reservation_model.rechercher_reservation(mail_client,nom_offre)
     return reservation
+
+def reservations_client(mail_client):
+    if not mail_client:
+        raise ValueError("Champs vide , veuillez remplis tous les champs")
+    client = utilisateur_model.utilisateur_deja_enregistrer(mail_client)
+    verifier_non_existance(client,"Attention,client non enregistrer !")
+
+    reservations = reservation_model.reservation_client(mail_client)
+    resev = []
+    for booking in reservations :
+        resev.append(
+            {
+                "id":booking[0],
+                "offre":booking[1],
+                "prix":booking[2],
+                "depart":booking[3],
+                "retour":booking[4],
+                "date_reservation":booking[5],
+                "status":booking[6],
+                "nom_client":booking[7],
+                "prenom":booking[8],
+                "tel":booking[9],
+                "mail":booking[10]
+
+            }
+        )
+    
+    return resev
+      
 
 
 

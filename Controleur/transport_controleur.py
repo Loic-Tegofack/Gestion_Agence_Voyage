@@ -77,10 +77,26 @@ def modifier_transp(role_utilisateur,type,capacite,prix,ancien_matricule,nouveau
      
     transport_model.modifier_transport(dico,ancien_matricule)
 
-def afficher_transp():
-     transps = transport_model.afficher_transport()
+def afficher_transp(role_utilisateur):
+    if not role_utilisateur:
+          raise ValueError("Veuillez indiquez votre status !")
 
-     return transps
+    if role_utilisateur == 'client' or role_utilisateur is None:
+         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
+     
+    transps = transport_model.afficher_transport()
+    disc = []
+    for transports in transps:
+          disc.append(
+               {
+                    "type":transports[1],
+                    "capacite":transports[2],
+                    "prix":transports[3],
+                    "matricule":transports[4]
+               }
+          )
+
+    return disc
 
 #filtre les transport par type
 def filter_transports(matricule):
