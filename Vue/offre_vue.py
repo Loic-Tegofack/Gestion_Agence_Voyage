@@ -46,8 +46,10 @@ def vue_detail_offre(param,role,infos_utilisateur): #fenetre modale qui ; au cli
              try:
                 reservation_controleur.nouvelle_reserv(role,nom_actuelle,mail_client)
                 sg.popup("Reservation effectue avec succes !")
+                window['resev'].update(disabled=True)
              except Exception as e :
                   sg.popup_error(str(e))
+                  break
              
         if event == sg.WIN_CLOSED or event == 'quitter':
             break

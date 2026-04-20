@@ -3,7 +3,7 @@ import os ,sys
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__),'..')))
 from Controleur import Session , utilisateur_controleur
-con = Session.Connection("agence")
+con = Session.Connection("test")
 
 def connexion():
 

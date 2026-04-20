@@ -21,6 +21,8 @@ def nouvelle_reserv(role_utilisateur,nom_offre,mail_client):
          
     champs_vide(nom_offre,mail_client)
 
+    reservation = reservation_model.reservation_deja_existante(mail_client,nom_offre)
+    verifier_existance(reservation,"Attention,Vous ne pouvez pas reserver deux fois la meme offre !")
     client = utilisateur_model.utilisateur_deja_enregistrer(mail_client)
     verifier_non_existance(client,"Attention,cette reservation ne peut etre faite au nom de ce client , car il n'est pas enregistrer !")
     offre = offre_model.offre_existe_deja(nom_offre)
@@ -81,11 +83,11 @@ def annuler_reservation(role,mail_client,nom_offre):
          raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
     
     champs_vide(mail_client,nom_offre)
-    resev = reservation_model.reservation_existe(mail_client,nom_offre)
+    resev = reservation_model.id_reservation(mail_client,nom_offre)
     verifier_non_existance(resev,"Reservation Non enregistrer !")
     
-    reserv = reservation_model.rechercher_reservation(mail_client,nom_offre)
-    if reserv[6] == 'annuler':
+    reservation = reservation_model.rechercher_reservation(mail_client,nom_offre)
+    if reservation[6] == 'annuler':
         raise ValueError("Cette reservation a deja ete annuler !")
 
     disco = {
@@ -117,7 +119,7 @@ def afficher_reserv():
 
 def chercher_reserv(mail_client,nom_offre):
     champs_vide(mail_client,nom_offre)
-    resev = reservation_model.reservation_existe(mail_client,nom_offre)
+    resev = reservation_model.id_reservation(mail_client,nom_offre)
     verifier_non_existance(resev,"Reservation Non enregistrer !")
 
     client = utilisateur_model.utilisateur_deja_enregistrer(mail_client)

@@ -47,6 +47,7 @@ def id_reservation(mail_client,nom_offre) :
         INNER JOIN Utilisateur as u ON u.id = r.id_client
         INNER JOIN Offre as o ON r.id_offre = o.id
         WHERE u.role = 'client' AND u.mail = ?  AND o.nom = ?
+        ORDER BY r.id DESC
         """,(mail_client,nom_offre)
 
     )
@@ -123,6 +124,18 @@ def reservation_client(mail_client):
     result = curseur.fetchall()
     return result
 
+def reservation_deja_existante(mail,offre):
+    curseur.execute(
+        """
+        SELECT 1 FROM  Reservation as r
+        INNER JOIN Offre as o ON r.id_offre = o.id
+        INNER JOIN Utilisateur as u ON u.id = r.id_client
+        WHERE u.role = 'client' AND u.mail= ? AND o.nom = ? AND r.status != 'annuler'
+
+        """,(mail,offre)
+    )
+    result = curseur.fetchone()
+    return result if result else None
 
 
     

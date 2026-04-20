@@ -149,16 +149,25 @@ def mes_reservations(role,mail):
     reservations = reservation_controleur.reservations_client(mail)
     book = []
 
+    if not reservations:
+        sg.popup("Vous n'avez aucune reservation en cours (ou en attente) pour le moment !")
+        return
+
     for reservation in reservations:
-        frame = [
-            [sg.Text("Offre :"),sg.Input(reservation['offre'],readonly=True)],
-            [sg.Text("Prix :"),sg.Input(reservation['prix'],readonly=True)],
-            [sg.Text("Depart:"),sg.Input(reservation['depart'],readonly=True),sg.Text("Retour :"),sg.Input(reservation['retour'],readonly=True)],
-            [sg.Text("Reserver Le :"),sg.Input(reservation['date_reservation'],readonly=True)],
-            [sg.Text("Status :"),sg.Input(reservation['status'],readonly=True)],
-            [sg.Button("Annuler",button_color='blue',key=f'disc_{reservation["id"]}')]
-        ]
-        book.append([sg.Frame(f"Reservation_{reservation['id']}",frame)])
+        if reservation['status'] != 'annuler':
+            frame = [
+                [sg.Text("Offre :"),sg.Input(reservation['offre'],readonly=True)],
+                [sg.Text("Prix :"),sg.Input(reservation['prix'],readonly=True)],
+                [sg.Text("Depart:"),sg.Input(reservation['depart'],readonly=True),sg.Text("Retour :"),sg.Input(reservation['retour'],readonly=True)],
+                [sg.Text("Reserver Le :"),sg.Input(reservation['date_reservation'],readonly=True)],
+                [sg.Text("Status :"),sg.Input(reservation['status'],readonly=True)],
+                [sg.Button("Annuler",button_color='red',key=f'disc_{reservation["id"]}')]
+            ]
+            book.append([sg.Frame(f"Reservation_{reservation['id']}",frame)])
+    
+    if not book:
+        sg.popup("Vous n'avez aucune reservation en cours (ou en attente) pour le moment !")
+        return
     
     layout = book
     window = sg.Window("Mes Reservations",layout)
@@ -175,8 +184,6 @@ def mes_reservations(role,mail):
             for resev in reservations:
                 if event_reservation == str(resev['id']):
                     if annuler_reservation(role,resev['mail'],resev['offre']) :
-                        window.close()
-                        mes_reservations(role,resev['mail'])
-                        break
+                        window[f'disc_{event_reservation}'].update(visible = False)
 
     window.close()
