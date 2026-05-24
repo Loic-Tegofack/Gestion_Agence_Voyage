@@ -1,6 +1,6 @@
 # 🧳 Gestion Agence de Voyages
 
-Application desktop de gestion complète pour une agence de voyages, développée en Python dans le cadre d'un projet académique.  
+Application desktop de gestion complète pour une agence de voyages, développée en Python dans le cadre d'un projet Personnel.  
 Elle couvre l'ensemble du cycle de vie d'une agence : gestion des offres, des destinations, des transports, des réservations et des clients — avec un système de rôles et une interface graphique intuitive.
 
 ---
