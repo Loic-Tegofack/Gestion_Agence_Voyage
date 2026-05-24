@@ -24,17 +24,18 @@ class Connection:
         mdp_hache = hashlib.sha256(mdp.encode()).hexdigest()
         utilisateur = utilisateur_controleur.rechercher_un_client(mail,"personnel")
 
-        if mdp_hache != utilisateur[5] :
+        if mdp_hache != utilisateur["mdp"] :
             raise ValueError("Mot de passe Incorrect !")
         
-        self.infos_utilisateur = {}
         if utilisateur:
-            self.infos_utilisateur["nom"] = utilisateur[1]
-            self.infos_utilisateur["prenom"] = utilisateur[2]
-            self.infos_utilisateur["mail"] = utilisateur[3]
-            self.infos_utilisateur["role"] = utilisateur[6]
-        
-        return self.infos_utilisateur
+          self.infos_utilisateur = {
+              "nom":utilisateur['nom'],
+              "prenom":utilisateur['prenom'],
+              "mail":utilisateur['mail'],
+              "role":utilisateur['role']
+          }
+
+        return self.infos_utilisateur #retourne les infos de l'utilisateur connecter, vaut None si personne n'es connecter !
     
     def deconnexion(self):
         self.infos_utilisateur = None

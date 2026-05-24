@@ -75,4 +75,3 @@ def connexion(bd):
     con.commit()
     
     return con
-connexion("test")

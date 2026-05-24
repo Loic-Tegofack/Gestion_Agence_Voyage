@@ -1,7 +1,7 @@
-from Databases import shema_sql
-import datetime
+from Databases.db import get_connexion
+from datetime import date,datetime
 
-con = shema_sql.connexion("test")
+con = get_connexion()
 curseur = con.cursor()
 
 def ajouter_resevation(nom_offre,mail_client):
@@ -21,12 +21,12 @@ def ajouter_resevation(nom_offre,mail_client):
     )
     id_offre = curseur.fetchone()
 
-    date = datetime.date.today()
+    dates = date.today()
 
     curseur.execute(
         """
         INSERT INTO Reservation (date_resevation,status,id_offre,id_client) VALUES (?,'en attente',?,?)
-        """,(date,id_offre[0],id_client[0])
+        """,(dates,id_offre[0],id_client[0])
     )
     con.commit()
 
@@ -138,7 +138,35 @@ def reservation_deja_existante(mail,offre):
     return result if result else None
 
 
-    
+def historique_reservation(mail_client):
+    curseur.execute(
+        """
+        SELECT r.id, o.nom , o.prix , o.date_depart , o.date_retour , r.date_resevation ,r.status ,u.nom , u.prenom , u.tel,u.mail
+        FROM  Reservation as r
+        INNER JOIN Offre as o ON r.id_offre = o.id
+        INNER JOIN Utilisateur as u ON u.id = r.id_client
+        WHERE u.role = 'client'  AND  u.mail= ? AND r.status NOT IN ('annuler','en attente') and o.date_retour < date('now')
+
+        """,(mail_client,)
+    )
+    result = curseur.fetchall()
+    return result if result else None
+
+def historiques_clients():
+    curseur.execute(
+        """
+        SELECT r.id, o.nom , o.prix , o.date_depart , o.date_retour , r.date_resevation ,r.status ,u.nom , u.prenom , u.tel,u.mail
+        FROM  Reservation as r
+        INNER JOIN Offre as o ON r.id_offre = o.id
+        INNER JOIN Utilisateur as u ON u.id = r.id_client
+        WHERE u.role = 'client' AND r.status!= 'en attente' AND o.date_retour < date('now')
+
+        """,
+    )
+    result = curseur.fetchall()
+    return result if result else None
+
+
 
 
      

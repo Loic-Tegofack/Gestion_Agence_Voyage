@@ -99,6 +99,8 @@ def annuler_reservation(role,mail_client,nom_offre):
 
 def afficher_reserv():
     reserv = reservation_model.afficher_reservation()
+    if not reserv:
+        return []
     reserv_confirm = []
     for booking in reserv :
         reserv_confirm.append(
@@ -115,7 +117,7 @@ def afficher_reserv():
                 "mail":booking[10]
             }
         )
-    return reserv
+    return reserv_confirm
 
 def chercher_reserv(mail_client,nom_offre):
     champs_vide(mail_client,nom_offre)
@@ -137,6 +139,8 @@ def reservations_client(mail_client):
     verifier_non_existance(client,"Attention,client non enregistrer !")
 
     reservations = reservation_model.reservation_client(mail_client)
+    if reservations is None:
+        return []
     resev = []
     for booking in reservations :
         resev.append(
@@ -157,7 +161,64 @@ def reservations_client(mail_client):
         )
     
     return resev
-      
+
+def historiques_resevation(mail_client):
+    if not mail_client:
+        raise ValueError("Champs vide , veuillez remplis tous les champs")
+    client = utilisateur_model.utilisateur_deja_enregistrer(mail_client)
+    verifier_non_existance(client,"Attention,client non enregistrer !")
+    
+    hist = reservation_model.historique_reservation(mail_client)
+    if not hist:
+        return []
+    historique = []
+
+    for history in hist:
+        historique.append(
+            {
+                "id":history[0],
+                "offre":history[1],
+                "prix":history[2],
+                "depart":history[3],
+                "retour":history[4],
+                "date_reservation":history[5],
+                "status":history[6],
+                "nom_client":history[7],
+                "prenom":history[8],
+                "tel":history[9],
+                "mail":history[10]
+
+            }
+        )
+    return historique
+
+def historique_client():
+ 
+    hist = reservation_model.historiques_clients()
+    if not hist:
+        return []
+    historique = []
+
+    for history in hist:
+        historique.append(
+            {
+                "id":history[0],
+                "offre":history[1],
+                "prix":history[2],
+                "depart":history[3],
+                "retour":history[4],
+                "date_reservation":history[5],
+                "status":history[6],
+                "nom_client":history[7],
+                "prenom":history[8],
+                "tel":history[9],
+                "mail":history[10]
+
+            }
+        )
+    
+    return historique
+
 
 
 

@@ -50,7 +50,6 @@ def supprimer_client(role_utilisateur,mail):
 
     if role_utilisateur == 'client' or role_utilisateur is None:
          raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
-     
 
     if not mail :
         raise ValueError("Champs vide , veuillez renseigner le mail du client !")
@@ -71,15 +70,24 @@ def listes_client(role_utilisateur):
          raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
      
     listes = utilisateur_model.liste_clients()
+    if not listes:
+        return []
+    clients = []
+    for custom in listes:
+        clients.append(
+            {
+                "nom":custom[1],
+                "prenom":custom[2],
+                "mail":custom[3],
+                "tel":custom[4]
+            }
+        )
 
-    return listes
+    return clients
 
 def rechercher_un_client(mail,role_utilisateur):
     if not role_utilisateur:
           raise ValueError("Veuillez indiquez votre status !")
-
-    if role_utilisateur == 'client' or role_utilisateur is None:
-         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
      
     if not mail :
         raise ValueError("Champs vide , veuillez renseigner le mail du client !")
@@ -89,15 +97,23 @@ def rechercher_un_client(mail,role_utilisateur):
     if exite is None :
         raise ValueError(" ce Client n'est pas enregistrer")
     
-    affiche = utilisateur_model.rechercher_client(mail)
-    return affiche
+    customer = utilisateur_model.rechercher_client(mail)
+    if not customer :
+        return None
+    client = {
+        "nom":customer[1],
+        "prenom":customer[2],
+        "mail":customer[3],
+        "tel":customer[4],
+        "mdp":customer[5],
+        "role":customer[6]
+    }
+    return client
 
-def modifier_client(role_utilisateur,nom,prenom,mail_actuelle,nouveau_mail,tel):
+def modifier_client(role_utilisateur,nom,prenom,mail_actuelle,nouveau_mail,tel,mdp):
     if not role_utilisateur:
           raise ValueError("Veuillez indiquez votre status !")
 
-    if role_utilisateur == 'client' or role_utilisateur is None:
-         raise ValueError("Vous n'avez pas le niveau requis pour executer cette action")
      
     disco = {}
     if not mail_actuelle :
@@ -114,8 +130,15 @@ def modifier_client(role_utilisateur,nom,prenom,mail_actuelle,nouveau_mail,tel):
         disco["prenom"] = prenom
     if nouveau_mail and mail_actuelle != nouveau_mail :
         disco["mail"] = nouveau_mail
-    if tel :
-        disco["tel"] = tel
+    if tel: 
+       if not tel.isdigit() :
+             raise ValueError("Le numéro de contact ne doit contenir que des chiffres.")
+       else:
+             disco["tel"] = tel
+    if mdp:
+        mdp_hache = hashlib.sha256(mdp.encode()).hexdigest()
+        disco['mdp'] = mdp_hache
+
     
     if not disco:
         print("aucune modif apporte")

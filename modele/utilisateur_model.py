@@ -1,6 +1,6 @@
-from Databases import shema_sql
+from Databases.db import get_connexion
 
-con = shema_sql.connexion("test")
+con = get_connexion()
 curseur = con.cursor()
 
 def ajout_utilisateur(nom,prenom,mail,tel,mdp,role):

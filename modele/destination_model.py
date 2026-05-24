@@ -1,6 +1,5 @@
-from Databases import shema_sql
-
-con = shema_sql.connexion("test")
+from Databases.db import get_connexion
+con = get_connexion()
 curseur = con.cursor()
 
 def ajouter_destination(ville,pays,description = None):
